@@ -39,12 +39,17 @@ This is a conversion-focused, single-page website designed for an Indian author 
    - Replace book cover images (`book1.jpg`, `book2.jpg`, etc.) with actual book covers
    - Optimize all images for web (compress and use appropriate formats)
 
-3. **Configure Payment Integration:**
+3. **Configure Environment Variables:**
+   - Copy `.env.example` to `.env`: `cp .env.example .env`
+   - Add your actual Razorpay keys to the `.env` file
+   - **Important:** Don't commit the `.env` file to version control
+
+4. **Configure Payment Integration:**
    - Get your Razorpay key from [Razorpay Dashboard](https://dashboard.razorpay.com/)
-   - Keys are now configured in `server.js`
+   - Keys are configured in environment variables
    - Replace test keys with live keys for production
 
-4. **Customize Colors & Branding:**
+5. **Customize Colors & Branding:**
    - Adjust the color scheme in `styles.css` to match your brand
    - Primary color: `#2c5282` (blue)
    - Secondary color: `#38a169` (green)
