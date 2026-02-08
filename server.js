@@ -8,9 +8,9 @@ const app = express();
 // Middleware to parse JSON
 app.use(express.json());
 
-// Razorpay credentials from environment variables
-const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || 'rzp_test_your_key_here';
-const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || 'your_secret_key_here';
+// Razorpay credentials (use environment variables in production)
+const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || 'rzp_test_SDdGZizAZtmI78';
+const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || 'iGUJbOB1ggTVKg6STtKThFyJ';
 
 // Endpoint to create a payment order
 app.post('/create-order', async (req, res) => {

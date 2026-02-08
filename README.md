@@ -39,9 +39,10 @@ This is a conversion-focused, single-page website designed for an Indian author 
    - Replace book cover images (`book1.jpg`, `book2.jpg`, etc.) with actual book covers
    - Optimize all images for web (compress and use appropriate formats)
 
-3. **Configure Environment Variables:**
-   - Copy `.env.example` to `.env`: `cp .env.example .env`
-   - Add your actual Razorpay keys to the `.env` file
+3. **Configure Environment Variables (Optional):**
+   - For local development, you can copy `.env.example` to `.env` and add your keys
+   - The test keys are already embedded in the code for immediate testing
+   - For production deployment, add your actual Razorpay keys to the `.env` file
    - **Important:** Don't commit the `.env` file to version control
 
 4. **Configure Payment Integration:**
