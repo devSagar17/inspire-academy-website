@@ -1,0 +1,41 @@
+{
+  "name": "inspire-academy-website",
+  "version": "1.0.0",
+  "description": "A conversion-focused personal website for an Indian author and coaching institute founder",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx serve -l 3000 .",
+    "preview": "npx live-server --port=3000",
+    "server": "node server.js",
+    "dev-all": "concurrently \"npx serve -l 3000 .\" \"node server.js\""
+  },
+  "keywords": [
+    "education",
+    "coaching",
+    "indian",
+    "author",
+    "books",
+    "courses",
+    "conversion",
+    "landing-page"
+  ],
+  "author": "Inspire Academy",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "serve": "^14.2.0",
+    "live-server": "^1.2.2",
+    "concurrently": "^7.6.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/inspire-academy-website.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/inspire-academy-website/issues"
+  },
+  "homepage": "https://github.com/yourusername/inspire-academy-website#readme"
+}
