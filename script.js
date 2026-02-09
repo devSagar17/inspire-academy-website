@@ -30,8 +30,11 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 
 // Payment Integration Functions
 async function initiatePayment(productName, amount, useAlternativeMethods = false) {
+    console.log('Initiating payment for:', productName, 'Amount:', amount, 'Alternative methods:', useAlternativeMethods);
+    
     try {
         if (useAlternativeMethods) {
+            console.log('Showing alternative payment methods');
             // If alternative methods are requested, show the payment options modal
             showAlternativePayment(productName, amount);
             return;
@@ -41,6 +44,7 @@ async function initiatePayment(productName, amount, useAlternativeMethods = fals
         let orderData;
         
         try {
+            console.log('Attempting to create order on server...');
             // First, create an order on the server
             const orderResponse = await fetch('/create-order', {
                 method: 'POST',
@@ -57,6 +61,7 @@ async function initiatePayment(productName, amount, useAlternativeMethods = fals
             });
             
             orderData = await orderResponse.json();
+            console.log('Server response:', orderData);
             
             if (!orderData.success) {
                 throw new Error('Server error creating order');
@@ -103,16 +108,24 @@ async function initiatePayment(productName, amount, useAlternativeMethods = fals
         
         // If we have a server-generated order ID, use Razorpay checkout
         if (orderData.orderId) {
-            const rzp = new Razorpay(options);
-            rzp.open();
-            
-            // Handle error events
-            rzp.on('payment.failed', function (response){
-                alert(`Payment failed! Error: ${response.error.code}\nDescription: ${response.error.description}\nSource: ${response.error.source}`);
-                console.log('Payment failed:', response);
-            });
+            console.log('Opening Razorpay checkout with order ID:', orderData.orderId);
+            try {
+                const rzp = new Razorpay(options);
+                rzp.open();
+                
+                // Handle error events
+                rzp.on('payment.failed', function (response){
+                    alert(`Payment failed! Error: ${response.error.code}\nDescription: ${response.error.description}\nSource: ${response.error.source}`);
+                    console.log('Payment failed:', response);
+                });
+            } catch (razorpayError) {
+                console.error('Error initializing Razorpay:', razorpayError);
+                alert('Payment gateway error. Showing alternative payment methods.');
+                showAlternativePayment(productName, amount / 100); // amount is in paise, convert back to rupees
+            }
         } else {
             // If no server order ID, fallback to showing alternative payment methods
+            console.log('No order ID from server, showing alternative payment methods');
             showAlternativePayment(productName, amount / 100); // amount is in paise, convert back to rupees
         }
     } catch (error) {
@@ -347,6 +360,22 @@ document.addEventListener('DOMContentLoaded', function() {
             window.open('https://www.youtube.com/channel/your-channel-id', '_blank');
         });
     }
+});
+
+// Buy button functionality
+document.querySelectorAll('.btn-buy').forEach(button => {
+    button.addEventListener('click', function() {
+        // Get book details
+        const bookCard = this.closest('.book-card');
+        const bookTitle = bookCard.querySelector('h3').textContent;
+        const bookPriceText = bookCard.querySelector('.price').textContent;
+        
+        // Extract numeric value from price (remove ₹ and any commas)
+        const bookPrice = parseFloat(bookPriceText.replace(/[₹,]/g, ''));
+        
+        // Initiate payment for book purchase
+        initiatePayment(bookTitle, bookPrice, false); // false = use Razorpay first, fallback to alternatives
+    });
 });
 
 // Enroll button functionality

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Payment Test</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+    <h1>Payment Test Page</h1>
+    <button onclick="testPayment()">Test Payment</button>
+    <div id="result"></div>
+
+    <script>
+        async function testPayment() {
+            try {
+                // Test creating order
+                const response = await fetch('/create-order', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        amount: 100,
+                        currency: 'INR'
+                    })
+                });
+                
+                const data = await response.json();
+                document.getElementById('result').innerHTML = '<p>Order created: ' + JSON.stringify(data) + '</p>';
+                
+                if (data.success && data.orderId) {
+                    // Open Razorpay checkout
+                    const options = {
+                        key: data.key,
+                        amount: data.amount,
+                        currency: data.currency,
+                        name: "Test Payment",
+                        description: "Test transaction",
+                        order_id: data.orderId,
+                        handler: function(response) {
+                            document.getElementById('result').innerHTML += '<p>Payment successful: ' + JSON.stringify(response) + '</p>';
+                        },
+                        prefill: {
+                            name: "Test User",
+                            email: "test@example.com"
+                        },
+                        theme: {
+                            color: "#2c5282"
+                        }
+                    };
+                    
+                    const rzp = new Razorpay(options);
+                    rzp.open();
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML = '<p>Error: ' + error.message + '</p>';
+                console.error('Payment test error:', error);
+            }
+        }
+    </script>
+</body>
+</html>
