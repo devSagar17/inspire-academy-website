@@ -28,15 +28,110 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     });
 });
 
-// Payment Integration Functions - Traditional Version
+// Payment Integration Functions - Working Version with Correct Endpoints
 async function initiatePayment(productName, amount, useAlternativeMethods = false) {
-    // Simple alert-based payment initiation
-    alert(`Initiating payment for ${productName} - ₹${amount}.\n\nPlease contact us to complete your payment.`);
+    console.log('Initiating payment for:', productName, 'Amount:', amount);
+    
+    try {
+        // Create an order on the server
+        const orderResponse = await fetch('http://localhost:3001/create-order', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                amount: amount,
+                currency: 'INR',
+                productName: productName,
+                notes: {
+                    product: productName
+                }
+            })
+        });
+        
+        const orderData = await orderResponse.json();
+        console.log('Order created:', orderData);
+        
+        if (!orderData.success) {
+            throw new Error('Failed to create order');
+        }
+        
+        // Prepare payment options for Razorpay
+        const options = {
+            key: orderData.key,
+            amount: orderData.amount,
+            currency: orderData.currency,
+            name: "Inspire Academy",
+            description: productName,
+            image: "./images/logo.png",
+            order_id: orderData.orderId,
+            handler: function(response) {
+                // Payment successful
+                alert(`Payment successful!\nOrder ID: ${response.razorpay_order_id}\nPayment ID: ${response.razorpay_payment_id}`);
+                
+                // Verify payment with server
+                verifyPayment(response, productName);
+            },
+            prefill: {
+                name: "",
+                email: "",
+                contact: ""
+            },
+            notes: {
+                product: productName
+            },
+            theme: {
+                color: "#2c5282"
+            }
+        };
+        
+        // Open Razorpay checkout
+        const rzp = new Razorpay(options);
+        rzp.open();
+        
+        // Handle payment failure
+        rzp.on('payment.failed', function(response) {
+            alert(`Payment failed!\nError: ${response.error.description}`);
+            console.log('Payment failed:', response);
+        });
+        
+    } catch (error) {
+        console.error('Error initiating payment:', error);
+        alert('Error initiating payment. Please try again.');
+    }
 }
 
-// Simple payment verification placeholder
-function verifyPayment(response) {
-    console.log('Payment verification would happen here');
+// Payment verification function
+async function verifyPayment(response, productName) {
+    try {
+        const paymentData = {
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+            product_name: productName
+        };
+        
+        console.log('Verifying payment:', paymentData);
+        
+        const verifyResponse = await fetch('http://localhost:3001/verify-payment', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(paymentData)
+        });
+        
+        const verifyResult = await verifyResponse.json();
+        
+        if(verifyResult.success) {
+            alert('Order confirmed! Thank you for your purchase. You will receive a confirmation email shortly.');
+        } else {
+            alert('Payment verification failed. Please contact support with your payment ID: ' + response.razorpay_payment_id);
+        }
+    } catch (error) {
+        console.error('Error verifying payment:', error);
+        alert('Error verifying payment. Please contact support.');
+    }
 }
 
 // Buy button functionality
@@ -50,8 +145,8 @@ document.querySelectorAll('.btn-buy').forEach(button => {
         // Extract numeric value from price (remove ₹ and any commas)
         const bookPrice = parseFloat(bookPriceText.replace(/[₹,]/g, ''));
         
-        // Show simple alert for book purchase
-        alert(`Thank you for your interest in "${bookTitle}"!\n\nPrice: ₹${bookPrice}\n\nPlease contact us at info@inspireacademy.in or call +91 98765 43210 to complete your purchase.`);
+        // Initiate payment for book purchase
+        initiatePayment(bookTitle, bookPrice);
     });
 });
 
@@ -66,8 +161,8 @@ document.querySelectorAll('.btn-enroll').forEach(button => {
         // Extract numeric value from price (remove ₹ and any commas)
         const coursePrice = parseFloat(coursePriceText.replace(/[₹,]/g, ''));
         
-        // Show simple alert for course enrollment
-        alert(`Thank you for your interest in "${courseTitle}"!\n\nPrice: ₹${coursePrice}\n\nPlease contact us at info@inspireacademy.in or call +91 98765 43210 to enroll in this course.`);
+        // Initiate payment for course enrollment
+        initiatePayment(courseTitle, coursePrice);
     });
 });
 
@@ -263,7 +358,7 @@ function generateBotResponse(userMessage) {
     }
     
     if (lowerMessage.includes('bye') || lowerMessage.includes('goodbye') || lowerMessage.includes('exit')) {
-        return "Thank you for visiting Inspire Academy! Feel free to explore our courses and books. Have a great day!";
+        return "Thank you for visiting Inspire Academy! Feel free to explore our courses and books section to find what you're looking for. Have a great day!";
     }
     
     // Default response

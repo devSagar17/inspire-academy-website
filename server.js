@@ -1,52 +1,62 @@
-// server.js - Server-side code for Razorpay payment verification
-// NOTE: This is for demonstration purposes only. In production, use your preferred backend framework.
+// server.js - Server-side code for working Razorpay payment processing with CORS
+// This implements a functional payment gateway
 
 const express = require('express');
 const crypto = require('crypto');
+const Razorpay = require('razorpay'); // Add Razorpay SDK
 const app = express();
+
+// Add CORS headers to allow requests from localhost:3000
+app.use((req, res, next) => {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+    
+    if (req.method === 'OPTIONS') {
+        res.sendStatus(200);
+    } else {
+        next();
+    }
+});
 
 // Middleware to parse JSON
 app.use(express.json());
+app.use(express.static('.')); // Serve static files
 
-// Razorpay credentials (use environment variables in production)
+// Razorpay credentials (using test keys)
 const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || 'rzp_test_SDdGZizAZtmI78';
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || 'iGUJbOB1ggTVKg6STtKThFyJ';
 
+// Initialize Razorpay instance
+const razorpay = new Razorpay({
+    key_id: RAZORPAY_KEY_ID,
+    key_secret: RAZORPAY_KEY_SECRET
+});
+
 // Endpoint to create a payment order
 app.post('/create-order', async (req, res) => {
-    const { amount, currency = 'INR', notes = {} } = req.body;
+    const { amount, currency = 'INR', notes = {}, productName } = req.body;
     
     try {
-        // In a real implementation, you would call Razorpay API to create an order
-        // This is a simplified example
-        
-        // Generate a mock order ID (in real implementation, call Razorpay API)
-        const orderId = 'order_' + Date.now();
-        
-        // In production, you would make an API call to Razorpay like this:
-        /*
-        const razorpay = require('razorpay');
-        const instance = new razorpay({
-            key_id: RAZORPAY_KEY_ID,
-            key_secret: RAZORPAY_KEY_SECRET
-        });
-        
+        // Create order using Razorpay API
         const options = {
             amount: amount * 100, // amount in paise
             currency: currency,
             receipt: `receipt_${Date.now()}`,
-            notes: notes
+            notes: {
+                ...notes,
+                product: productName
+            }
         };
         
-        const order = await instance.orders.create(options);
-        */
+        const order = await razorpay.orders.create(options);
         
         res.json({
             success: true,
-            orderId: orderId,
+            orderId: order.id,
             key: RAZORPAY_KEY_ID,
-            amount: amount * 100, // sending in paise for frontend
-            currency: currency
+            amount: order.amount,
+            currency: order.currency
         });
     } catch (error) {
         console.error('Error creating order:', error);
@@ -115,15 +125,14 @@ app.get('/', (req, res) => {
             <li>POST /create-order - Create a payment order</li>
             <li>POST /verify-payment - Verify a payment</li>
         </ul>
+        <p><a href="/index.html">Go to Website</a></p>
     `);
 });
 
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
-    console.log('Razorpay integration ready with test keys');
+    console.log('Working Razorpay integration ready with test keys');
     console.log('Key ID:', RAZORPAY_KEY_ID);
     console.log('Key Secret: [HIDDEN FOR SECURITY]');
 });
-
-module.exports = app;
